@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculadora de Liquidación Laboral – Perú</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #008f39; /* verde de fondo */
+      --card-bg: #fffdf8;
+      --primary: #e07a3f;
+      --primary-soft: #f4a261;
+      --primary-strong: #c05621;
+      --text-main: #3b2f2f;
+      --text-soft: #7a5a4a;
+      --border-soft: #f1d5b2;
+      --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.15);
+      --radius-lg: 18px;
+      --radius-xl: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    /* Logo 99 minutos en esquina */
+    .logo-99 {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      width: 90px;
+      height: auto;
+      z-index: 50;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+      background: #ffffff;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      color: #ffffff;
+    }
+
+    header p {
+      margin: 0.4rem 0 0.7rem;
+      color: #e6ffe6;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 0.8rem;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #ffe5c4, var(--primary));
+    }
+
+    .layout {
+      margin-top: 1.2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 1.4rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      padding: 1.2rem 1.3rem 1.5rem;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .card h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.05rem;
+      color: var(--primary-strong);
+    }
+
+    .card-subtitle {
+      margin: 0 0 1rem;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 650px) {
+      .field-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: #a0785d;
+    }
+
+    input[type="number"],
+    input[type="date"],
+    select {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 0.5rem 0.85rem;
+      font-size: 0.9rem;
+      background: #ffffff;
+      outline: none;
+      transition: border 0.17s ease, box-shadow 0.17s ease, transform 0.05s ease;
+      width: 100%;
+    }
+
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    select:focus {
+      border-color: var(--primary-soft);
+      box-shadow: 0 0 0 1px rgba(224, 122, 63, 0.3);
+      transform: translateY(-1px);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      margin: 0;
+    }
+
+    .toggle {
+      position: relative;
+      width: 52px;
+      height: 26px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f5cfaa, #f0b387);
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .toggle input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .toggle-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #fffdf8;
+      box-shadow: 0 3px 8px rgba(143, 83, 37, 0.35);
+      transform: translateX(0);
+      transition: transform 0.18s ease;
+    }
+
+    .toggle input:checked + .toggle-thumb {
+      transform: translateX(24px);
+    }
+
+    .toggle-text {
+      font-size: 0.8rem;
+      margin-left: 0.4rem;
+      color: var(--text-soft);
+    }
+
+    .chips-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.35rem;
+      font-size: 0.78rem;
+    }
+
+    .chip {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px dashed rgba(224, 122, 63, 0.4);
+      color: var(--text-soft);
+    }
+
+    .pill-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 0.9rem;
+    }
+
+    @media (max-width: 900px) {
+      .pill-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 650px) {
+      .pill-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .pill {
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #fff7ed, #ffecdc);
+      padding: 0.7rem 0.75rem;
+      border: 1px solid rgba(240, 180, 120, 0.3);
+      box-shadow: 0 5px 14px rgba(120, 66, 18, 0.07);
+    }
+
+    .pill-title {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      margin-bottom: 0.15rem;
+    }
+
+    .pill-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--primary-strong);
+    }
+
+    .pill-note {
+      font-size: 0.73rem;
+      color: #9a7560;
+      margin-top: 0.05rem;
+    }
+
+    .section-caption {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary-strong);
+      margin: 0.4rem 0 0.2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-top: 0.35rem;
+    }
+
+    thead {
+      background: rgba(250, 223, 196, 0.95);
+    }
+
+    th, td {
+      padding: 0.35rem 0.45rem;
+      text-align: right;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    tbody tr:nth-child(odd) {
+      background: rgba(255, 249, 242, 0.95);
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    th {
+      color: #8c5533;
+      font-weight: 600;
+    }
+
+    td {
+      color: #5f4736;
+    }
+
+    tfoot td {
+      font-weight: 600;
+      border-top: 1px solid rgba(214, 151, 102, 0.7);
+      background: rgba(255, 246, 235, 0.98);
+    }
+
+    .note {
+      margin-top: 0.5rem;
+      font-size: 0.7rem;
+      color: #a07554;
+    }
+  </style>
+</head>
+<body>
+<!-- Logo 99 minutos -->
+<img class="logo-99" src="https://logowik.com/content/uploads/images/99minutoscom4277.jpg" alt="Logo 99 minutos">
+
+<div class="page">
+  <header>
+    <h1>Calculadora de Liquidación Laboral – Perú</h1>
+    <p>Simula CTS, gratificación, vacaciones, indemnización, AFP/ONP y renta de 5ta para el régimen privado.</p>
+    <div class="badge">
+      <span class="badge-dot"></span>
+      <span>Parámetros UIT / RMV referenciales 2021–2025</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- FORMULARIO -->
+    <section class="card">
+      <h2>Datos del vínculo laboral</h2>
+      <p class="card-subtitle">La liquidación se recalcula automáticamente cuando cambias cualquier dato.</p>
+
+      <div class="form-grid">
+        <div class="field-row">
+          <div class="field">
+            <label for="fechaInicio">Fecha de inicio</label>
+            <input type="date" id="fechaInicio">
+          </div>
+          <div class="field">
+            <label for="fechaFin">Fecha de fin</label>
+            <input type="date" id="fechaFin">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="regimen">
+              Régimen laboral
+              <span class="hint">Privado</span>
+            </label>
+            <select id="regimen">
+              <option value="general">General (30 d vac., CTS y grat. completas)</option>
+              <option value="pequena">Pequeña empresa (50% CTS y grat., 15 d vac.)</option>
+              <option value="micro">Microempresa (sin CTS ni grat., 15 d vac.)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="motivo">
+              Motivo de cese
+              <span class="hint">Indemnización solo en despido arbitrario</span>
+            </label>
+            <select id="motivo">
+              <option value="renuncia">Renuncia</option>
+              <option value="despidoArbitrario">Despido arbitrario</option>
+              <option value="despidoJustificado">Despido justificado</option>
+              <option value="terminoContrato">Término de contrato</option>
+              <option value="mutuoDisenso">Mutuo disenso</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="remuneracion">
+              Remuneración mensual fija
+              <span class="hint">Básico + fijos afectos</span>
+            </label>
+            <input type="number" id="remuneracion" min="0" step="0.01" placeholder="Ej: 2500">
+          </div>
+          <div class="field">
+            <label for="otrosMensuales">
+              Otros conceptos mensuales fijos
+              <span class="hint">Bono fijo, movilidad afecta, etc.</span>
+            </label>
+            <input type="number" id="otrosMensuales" min="0" step="0.01" placeholder="Ej: 300">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>
+              Asignación familiar
+              <span class="hint">10% de la RMV del año</span>
+            </label>
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <div class="toggle">
+                <input type="checkbox" id="asignacion">
+                <div class="toggle-thumb"></div>
+              </div>
+              <span class="toggle-text" id="texto-asignacion">No</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>
+              Seguro de salud
+              <span class="hint">Para bonificación 9% / 6.75%</span>
+            </label>
+            <select id="salud">
+              <option value="essalud">EsSalud (9% gratificación)</option>
+              <option value="eps">EPS (6.75% gratificación)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="comisiones">Promedio mensual de comisiones</label>
+            <input type="number" id="comisiones" min="0" step="0.01" placeholder="Ej: 400">
+          </div>
+          <div class="field">
+            <label for="horasExtras">Promedio mensual de horas extras</label>
+            <input type="number" id="horasExtras" min="0" step="0.01" placeholder="Ej: 250">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="otrosAnuales">
+              Otros ingresos anuales
+              <span class="hint">Utilidades, bonos extraordinarios</span>
+            </label>
+            <input type="number" id="otrosAnuales" min="0" step="0.01" placeholder="Ej: 2000">
+          </div>
+          <div class="field">
+            <label for="vacNoGozadas">
+              Días de vacaciones no gozadas
+              <span class="hint">De periodos anteriores</span>
+            </label>
+            <input type="number" id="vacNoGozadas" min="0" step="1" placeholder="Ej: 10">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="vacTomadasUltimo">
+            Días de vacaciones TOMADOS en el último periodo
+            <span class="hint">0, 15, 30, etc.</span>
+          </label>
+          <input type="number" id="vacTomadasUltimo" min="0" step="1" placeholder="Ej: 15">
+        </div>
+
+        <hr style="border:none;border-top:1px dashed rgba(214,151,102,0.5);margin:0.6rem 0;">
+
+        <div class="field-row">
+          <div class="field">
+            <label for="sistemaPension">
+              Sistema de pensiones
+              <span class="hint">Tasa referencial auto</span>
+            </label>
+            <select id="sistemaPension">
+              <option value="none">Sin sistema / No aplica</option>
+              <option value="onp">ONP</option>
+              <option value="afpIntegra">AFP Integra</option>
+              <option value="afpHabitat">AFP Hábitat</option>
+              <option value="afpPrima">AFP Prima</option>
+              <option value="afpProfuturo">AFP Profuturo</option>
+            </select>
+            <div class="chips-line">
+              <span class="chip" id="chip-pension">% total pensión: –</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="quintaRetenida">
+              Renta de 5ta retenida
+              <span class="hint">Acumulado en el año</span>
+            </label>
+            <input type="number" id="quintaRetenida" min="0" step="0.01" placeholder="Ej: 3500">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Año / UIT / RMV usados</label>
+          <div class="chips-line">
+            <span class="chip" id="chip-anio">Año: –</span>
+            <span class="chip" id="chip-uit">UIT: –</span>
+            <span class="chip" id="chip-rmv">RMV: –</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTADOS -->
+    <section class="card">
+      <h2>Resultados de la liquidación</h2>
+      <p class="card-subtitle">Montos referenciales según normas típicas. Valida casos especiales con un especialista.</p>
+
+      <div class="pill-row">
+        <div class="pill">
+          <div class="pill-title">Tiempo de servicios</div>
+          <div class="pill-value" id="tiempo-servicios">–</div>
+          <div class="pill-note" id="detalle-tiempo">Años / meses / días (base 360).</div>
+        </div>
+        <div class="pill">
+          <div class="pill-title">Total beneficios NETOS al trabajador</div>
+          <div class="pill-value" id="total-beneficios">S/ –</div>
+          <div class="pill-note">Beneficios menos descuento pensión del último mes.</div>
+        </div>
+        <div class="pill">
+          <div class="pill-title">Renta 5ta vs retenido</div>
+          <div class="pill-value" id="quinta-resumen">S/ –</div>
+          <div class="pill-note" id="quinta-detalle">Devolución o saldo aproximado.</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr);gap:1rem;">
+        <!-- Beneficios -->
+        <div>
+          <div class="section-caption">Beneficios laborales</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Concepto</th>
+                <th>Monto (S/)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>CTS trunca (último periodo)</td><td id="cts">S/ 0.00</td></tr>
+              <tr><td>Gratificación trunca (meses devengados)</td><td id="gratificacion">S/ 0.00</td></tr>
+              <tr><td>Bonificación extraordinaria gratif.</td><td id="bonificacion-extra">S/ 0.00</td></tr>
+              <tr><td>Vacaciones truncas</td><td id="vac-truncas">S/ 0.00</td></tr>
+              <tr><td>Vacaciones no gozadas (último + anteriores)</td><td id="vac-no-gozadas-monto">S/ 0.00</td></tr>
+              <tr><td>Indemnización despido arbitrario</td><td id="indemnizacion">S/ 0.00</td></tr>
+              <tr><td>Otros ingresos anuales</td><td id="otros-anuales-det">S/ 0.00</td></tr>
+              <tr><td>Descuento pensión aprox. (AFP/ONP)</td><td id="afp-desc-benef">S/ 0.00</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><td>Total beneficios NETOS (BRUTO – pensión)</td><td id="total-beneficios-foot">S/ 0.00</td></tr>
+            </tfoot>
+          </table>
+          <p class="note">
+            Gratificación:
+            <br>• Julio: devengo enero–junio (6 meses).
+            <br>• Diciembre: devengo julio–diciembre (6 meses).
+            <br>Si laboró todos esos meses completos, se paga el 100% de la gratificación del periodo.
+          </p>
+        </div>
+
+        <!-- Impuestos / Aportes -->
+        <div>
+          <div class="section-caption">Renta de 5ta y aportes referenciales</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Concepto</th>
+                <th>Monto / %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Base anual renta 5ta estimada</td><td id="base-quinta">S/ 0.00</td></tr>
+              <tr><td>Renta neta (después de 7 UIT)</td><td id="renta-neta">S/ 0.00</td></tr>
+              <tr><td>Impuesto anual calculado</td><td id="quinta-calculada">S/ 0.00</td></tr>
+              <tr><td>Tasa efectiva s/ base 5ta</td><td id="quinta-tasa">0.00%</td></tr>
+              <tr><td>Renta 5ta retenida (input)</td><td id="quinta-retenida-det">S/ 0.00</td></tr>
+              <tr><td>Devolución esperada</td><td id="quinta-devolucion">S/ 0.00</td></tr>
+              <tr><td>Saldo por pagar</td><td id="quinta-saldo">S/ 0.00</td></tr>
+              <tr><td>Aporte EsSalud ref. (9% aprox. anual)</td><td id="aporte-salud">S/ 0.00</td></tr>
+              <tr><td>Aporte pensión obligatorio (último mes)</td><td id="afp-obligatorio">S/ 0.00</td></tr>
+              <tr><td>Comisión AFP (último mes)</td><td id="afp-comision">S/ 0.00</td></tr>
+              <tr><td>Seguro AFP (último mes)</td><td id="afp-seguro">S/ 0.00</td></tr>
+              <tr><td>Total descuento pensión (último mes)</td><td id="afp-total-descuento">S/ 0.00</td></tr>
+            </tbody>
+          </table>
+          <p class="note">
+            Aportes de pensión se calculan sobre la remuneración del mes de cese,
+            prorrateada por los días efectivamente trabajados (regla de 30 días).
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const parametrosPorAnio = {
+    2021: { uit: 4400, rmv: 930 },
+    2022: { uit: 4600, rmv: 1025 },
+    2023: { uit: 4950, rmv: 1025 },
+    2024: { uit: 5150, rmv: 1025 },
+    2025: { uit: 5350, rmv: 1130 }
+  };
+
+  const tasasPension = {
+    none: 0,
+    onp: 0.13,
+    afpIntegra: 0.125,
+    afpHabitat: 0.124,
+    afpPrima: 0.126,
+    afpProfuturo: 0.125
+  };
+
+  const etiquetasPension = {
+    none: "Sin sistema de pensiones",
+    onp: "ONP – 13% aprox.",
+    afpIntegra: "AFP Integra – 12.5% aprox.",
+    afpHabitat: "AFP Hábitat – 12.4% aprox.",
+    afpPrima: "AFP Prima – 12.6% aprox.",
+    afpProfuturo: "AFP Profuturo – 12.5% aprox."
+  };
+
+  // desglose mensual para AFP / ONP
+  const afpDesglose = {
+    none:        { oblig: 0,    comision: 0,      seguro: 0     },
+    onp:         { oblig: 0.13, comision: 0,      seguro: 0     }, // todo como "oblig"
+    afpIntegra:  { oblig: 0.10, comision: 0.0133, seguro: 0.016 },
+    afpHabitat:  { oblig: 0.10, comision: 0.0125, seguro: 0.016 },
+    afpPrima:    { oblig: 0.10, comision: 0.0140, seguro: 0.016 },
+    afpProfuturo:{ oblig: 0.10, comision: 0.0129, seguro: 0.016 }
+  };
+
+  const diasVacPorRegimen = {
+    general: 30,
+    pequena: 15,
+    micro: 15
+  };
+
+  const formatoMoneda = new Intl.NumberFormat("es-PE", {
+    style: "currency",
+    currency: "PEN",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  const fechaInicioEl = document.getElementById("fechaInicio");
+  const fechaFinEl = document.getElementById("fechaFin");
+  const regimenEl = document.getElementById("regimen");
+  const motivoEl = document.getElementById("motivo");
+  const remuneracionEl = document.getElementById("remuneracion");
+  const otrosMensualesEl = document.getElementById("otrosMensuales");
+  const asignacionEl = document.getElementById("asignacion");
+  const textoAsignacionEl = document.getElementById("texto-asignacion");
+  const saludEl = document.getElementById("salud");
+  const comisionesEl = document.getElementById("comisiones");
+  const horasExtrasEl = document.getElementById("horasExtras");
+  const otrosAnualesEl = document.getElementById("otrosAnuales");
+  const vacNoGozadasEl = document.getElementById("vacNoGozadas");
+  const vacTomadasUltimoEl = document.getElementById("vacTomadasUltimo");
+  const sistemaPensionEl = document.getElementById("sistemaPension");
+  const quintaRetenidaEl = document.getElementById("quintaRetenida");
+
+  const chipAnioEl = document.getElementById("chip-anio");
+  const chipUITEl = document.getElementById("chip-uit");
+  const chipRMVEl = document.getElementById("chip-rmv");
+  const chipPensionEl = document.getElementById("chip-pension");
+
+  const tiempoServiciosEl = document.getElementById("tiempo-servicios");
+  const detalleTiempoEl = document.getElementById("detalle-tiempo");
+  const totalBeneficiosEl = document.getElementById("total-beneficios");
+  const totalBeneficiosFootEl = document.getElementById("total-beneficios-foot");
+
+  const ctsEl = document.getElementById("cts");
+  const gratifEl = document.getElementById("gratificacion");
+  const bonifExtraEl = document.getElementById("bonificacion-extra");
+  const vacTruncasEl = document.getElementById("vac-truncas");
+  const vacNoGozadasMontoEl = document.getElementById("vac-no-gozadas-monto");
+  const indemnizacionEl = document.getElementById("indemnizacion");
+  const otrosAnualesDetEl = document.getElementById("otros-anuales-det");
+  const afpDescBenefEl = document.getElementById("afp-desc-benef");
+
+  const baseQuintaEl = document.getElementById("base-quinta");
+  const rentaNetaEl = document.getElementById("renta-neta");
+  const quintaCalculadaEl = document.getElementById("quinta-calculada");
+  const quintaTasaEl = document.getElementById("quinta-tasa");
+  const quintaRetenidaDetEl = document.getElementById("quinta-retenida-det");
+  const quintaDevolucionEl = document.getElementById("quinta-devolucion");
+  const quintaSaldoEl = document.getElementById("quinta-saldo");
+  const aporteSaludEl = document.getElementById("aporte-salud");
+
+  const afpObligEl = document.getElementById("afp-obligatorio");
+  const afpComisionEl = document.getElementById("afp-comision");
+  const afpSeguroEl = document.getElementById("afp-seguro");
+  const afpTotalDescEl = document.getElementById("afp-total-descuento");
+
+  const quintaResumenEl = document.getElementById("quinta-resumen");
+  const quintaDetalleEl = document.getElementById("quinta-detalle");
+
+  function parseFecha(el) {
+    if (!el.value) return null;
+    return new Date(el.value + "T00:00:00");
+  }
+
+  function diffDias(inicio, fin) {
+    if (!inicio || !fin) return 0;
+    const msDia = 1000 * 60 * 60 * 24;
+    const diff = (fin - inicio) / msDia;
+    if (diff < 0) return 0;
+    return Math.floor(diff) + 1;
+  }
+
+  function descomponerTiempo(dias) {
+    const anios = Math.floor(dias / 360);
+    const meses = Math.floor((dias % 360) / 30);
+    const d = dias % 30;
+    return { anios, meses, dias: d };
+  }
+
+  function num(el) {
+    const v = parseFloat(el.value);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function parametrosDesdeFecha(fechaFin) {
+    if (!fechaFin) return { anio: "–", uit: 0, rmv: 0 };
+    const anio = fechaFin.getFullYear();
+    const p = parametrosPorAnio[anio] || parametrosPorAnio[2025];
+    return { anio, uit: p.uit, rmv: p.rmv };
+  }
+
+  function actualizarDatosAnio(fechaFin) {
+    const { anio, uit, rmv } = parametrosDesdeFecha(fechaFin);
+    chipAnioEl.textContent = "Año: " + anio;
+    chipUITEl.textContent = uit ? "UIT: " + formatoMoneda.format(uit) : "UIT: –";
+    chipRMVEl.textContent = rmv ? "RMV: " + formatoMoneda.format(rmv) : "RMV: –";
+  }
+
+  function actualizarToggleAsignacion() {
+    textoAsignacionEl.textContent = asignacionEl.checked ? "Sí (con asignación)" : "No";
+  }
+
+  function actualizarChipPension() {
+    const sist = sistemaPensionEl.value;
+    const tasa = tasasPension[sist] || 0;
+    const etiqueta = etiquetasPension[sist] || "Sin sistema de pensiones";
+    if (tasa > 0) {
+      chipPensionEl.textContent = `${etiqueta} (${(tasa * 100).toFixed(2)}%)`;
+    } else {
+      chipPensionEl.textContent = etiqueta;
+    }
+  }
+
+  function inicioPeriodoCTS(fechaFin) {
+    if (!fechaFin) return null;
+    const y = fechaFin.getFullYear();
+    const m = fechaFin.getMonth() + 1;
+
+    if (m >= 5 && m <= 10) {
+      return new Date(y, 4, 1);
+    }
+    if (m >= 11) {
+      return new Date(y, 10, 1);
+    }
+    return new Date(y - 1, 10, 1);
+  }
+
+  function infoGrati(fechaInicio, fechaFin) {
+    if (!fechaInicio || !fechaFin) return { mesesDevengados: 0, mesesPeriodo: 0 };
+
+    const y = fechaFin.getFullYear();
+    const mesFin = fechaFin.getMonth();
+
+    let mesInicioDev, mesFinDev, mesesPeriodo;
+
+    if (mesFin <= 5) {
+      mesInicioDev = 0;  // ene
+      mesFinDev = 5;     // jun
+      mesesPeriodo = 6;
+    } else {
+      mesInicioDev = 6;  // jul
+      mesFinDev = 10;    // nov (cálculo real, aunque el texto diga hasta dic)
+      mesesPeriodo = 5;
+    }
+
+    let mesesDevengados = 0;
+    for (let m = mesInicioDev; m <= mesFinDev; m++) {
+      const inicioMes = new Date(y, m, 1);
+      const finMes = new Date(y, m + 1, 0);
+
+      if (finMes > fechaFin) break;
+
+      if (inicioMes >= fechaInicio && finMes <= fechaFin) {
+        mesesDevengados++;
+      }
+    }
+
+    return { mesesDevengados, mesesPeriodo };
+  }
+
+  function ultimoAniversarioVac(fechaInicio, fechaFin) {
+    if (!fechaInicio || !fechaFin) return null;
+    let y = fechaFin.getFullYear();
+    let aniv = new Date(y, fechaInicio.getMonth(), fechaInicio.getDate());
+    if (aniv > fechaFin) {
+      y = y - 1;
+      aniv = new Date(y, fechaInicio.getMonth(), fechaInicio.getDate());
+    }
+    return aniv;
+  }
+
+  function impuestoQuinta(rentaBrutaAnual, uit) {
+    if (uit <= 0) return { impuesto: 0, rentaNeta: 0 };
+
+    const deduccion = 7 * uit;
+    let rentaNeta = rentaBrutaAnual - deduccion;
+    if (rentaNeta < 0) rentaNeta = 0;
+
+    const tramo1Limite = 5 * uit;
+    const tramo2Limite = 15 * uit;
+    const tramo3Limite = 15 * uit;
+    const tramo4Limite = 10 * uit;
+
+    let restante = rentaNeta;
+
+    const base1 = Math.min(restante, tramo1Limite); restante -= base1;
+    const base2 = Math.max(0, Math.min(restante, tramo2Limite)); restante -= base2;
+    const base3 = Math.max(0, Math.min(restante, tramo3Limite)); restante -= base3;
+    const base4 = Math.max(0, Math.min(restante, tramo4Limite)); restante -= base4;
+    const base5 = Math.max(0, restante);
+
+    const imp = base1 * 0.08 + base2 * 0.14 + base3 * 0.17 + base4 * 0.20 + base5 * 0.30;
+    return { impuesto: imp, rentaNeta };
+  }
+
+  function calcular() {
+    const fechaInicio = parseFecha(fechaInicioEl);
+    const fechaFin = parseFecha(fechaFinEl);
+
+    actualizarToggleAsignacion();
+    actualizarChipPension();
+    actualizarDatosAnio(fechaFin);
+
+    if (!fechaInicio || !fechaFin) {
+      tiempoServiciosEl.textContent = "–";
+      detalleTiempoEl.textContent = "Ingresa fecha de inicio y fin para calcular.";
+      totalBeneficiosEl.textContent = "S/ –";
+      totalBeneficiosFootEl.textContent = "S/ 0.00";
+      return;
+    }
+
+    const diasTotal = diffDias(fechaInicio, fechaFin);
+    const t = descomponerTiempo(diasTotal);
+    tiempoServiciosEl.textContent = `${t.anios} a / ${t.meses} m / ${t.dias} d`;
+    detalleTiempoEl.textContent = `Días aproximados trabajados (base 360): ${diasTotal}`;
+
+    const { uit, rmv } = parametrosDesdeFecha(fechaFin);
+
+    const regimen = regimenEl.value;
+    const motivo = motivoEl.value;
+
+    const remuneracion = num(remuneracionEl);
+    const otrosMensuales = num(otrosMensualesEl);
+    const comisiones = num(comisionesEl);
+    const horasExtras = num(horasExtrasEl);
+    const otrosAnuales = num(otrosAnualesEl);
+    const vacNoGozadasDias = num(vacNoGozadasEl);
+    const vacTomadasUltimoDias = num(vacTomadasUltimoEl);
+    const quintaRetenida = num(quintaRetenidaEl);
+
+    const sistemaPension = sistemaPensionEl.value;
+    const desgAFP = afpDesglose[sistemaPension] || afpDesglose.none;
+
+    const salud = saludEl.value;
+    const tasaBonoGrati = (salud === "eps") ? 0.0675 : 0.09;
+
+    const asignacionFamiliar = asignacionEl.checked ? rmv * 0.10 : 0;
+    const diasVacAnuales = diasVacPorRegimen[regimen] || 30;
+
+    const factors = {
+      general: { CTS: 1, gratificacion: 1, vacaciones: 1 },
+      pequena: { CTS: 0.5, gratificacion: 0.5, vacaciones: 0.5 },
+      micro: { CTS: 0, gratificacion: 0, vacaciones: 0.5 }
+    };
+    const factor = factors[regimen] || factors.general;
+
+    const remuneracionFija = remuneracion + otrosMensuales + asignacionFamiliar;
+    const remuneracionVariable = comisiones + horasExtras;
+    const remuneracionComputable = remuneracionFija + remuneracionVariable;
+
+    // --- CTS TRUNCA ---
+    const inicioCTS = inicioPeriodoCTS(fechaFin);
+    let inicioCTSReal = fechaInicio;
+    if (inicioCTS && inicioCTS > fechaInicio) inicioCTSReal = inicioCTS;
+    const diasCTS = diffDias(inicioCTSReal, fechaFin);
+    const ctsTrunca = remuneracionComputable * (Math.max(0, diasCTS) / 360) * factor.CTS;
+
+    // --- GRATIFICACIÓN TRUNCA ---
+    const { mesesDevengados, mesesPeriodo } = infoGrati(fechaInicio, fechaFin);
+    let gratificacionTrunca = 0;
+    if (mesesPeriodo > 0) {
+      gratificacionTrunca = remuneracionComputable * (mesesDevengados / mesesPeriodo) * factor.gratificacion;
+    }
+    const bonificacionExtra = gratificacionTrunca * tasaBonoGrati;
+
+    // --- VACACIONES TRUNCAS ---
+    const anivVac = ultimoAniversarioVac(fechaInicio, fechaFin);
+    let inicioVacReal = fechaInicio;
+    if (anivVac && anivVac > fechaInicio) inicioVacReal = anivVac;
+    const diasVacTruncas = diffDias(inicioVacReal, fechaFin);
+    const vacacionesTruncas = remuneracionComputable * (Math.max(0, diasVacTruncas) / 360) * factor.vacaciones;
+
+    // Vacaciones no gozadas
+    const remuneracionDiaria = remuneracionComputable / 30;
+    const diasPendientesUltimo = Math.max(0, diasVacAnuales - vacTomadasUltimoDias);
+    const compUltimo = remuneracionDiaria * diasPendientesUltimo * factor.vacaciones;
+    const compAnteriores = remuneracionDiaria * vacNoGozadasDias * factor.vacaciones;
+    const vacacionesNoGozadas = compUltimo + compAnteriores;
+
+    // --- INDEMNIZACIÓN ---
+    let indemnizacion = 0;
+    if (motivo === "despidoArbitrario") {
+      const aniosServicio = diasTotal / 360;
+      let mult = 0;
+      if (regimen === "general") mult = 1.5;
+      else if (regimen === "pequena") mult = 1;
+      indemnizacion = remuneracionFija * aniosServicio * mult;
+      const tope = remuneracionFija * 12;
+      if (indemnizacion > tope) indemnizacion = tope;
+    }
+
+    const totalBruto =
+      ctsTrunca +
+      gratificacionTrunca +
+      bonificacionExtra +
+      vacacionesTruncas +
+      vacacionesNoGozadas +
+      indemnizacion +
+      otrosAnuales;
+
+    ctsEl.textContent = formatoMoneda.format(ctsTrunca);
+    gratifEl.textContent = formatoMoneda.format(gratificacionTrunca);
+    bonifExtraEl.textContent = formatoMoneda.format(bonificacionExtra);
+    vacTruncasEl.textContent = formatoMoneda.format(vacacionesTruncas);
+    vacNoGozadasMontoEl.textContent = formatoMoneda.format(vacacionesNoGozadas);
+    indemnizacionEl.textContent = formatoMoneda.format(indemnizacion);
+    otrosAnualesDetEl.textContent = formatoMoneda.format(otrosAnuales);
+
+    // --- Renta 5ta (aprox anual) ---
+    const anioFin = fechaFin.getFullYear();
+    const inicioAnio = new Date(anioFin, 0, 1);
+    let inicioAnioReal = fechaInicio > inicioAnio ? fechaInicio : inicioAnio;
+    const diasEnAnio = diffDias(inicioAnioReal, fechaFin);
+    const mesesEnAnio = Math.min(12, diasEnAnio / 30);
+
+    const ingresoMensualGravado = remuneracionComputable;
+    const ingresosMensualesAnio = ingresoMensualGravado * mesesEnAnio;
+
+    const baseRenta5ta =
+      ingresosMensualesAnio +
+      gratificacionTrunca +
+      bonificacionExtra +
+      vacacionesTruncas +
+      vacacionesNoGozadas +
+      otrosAnuales;
+
+    const { impuesto: imp5ta, rentaNeta } = impuestoQuinta(baseRenta5ta, uit);
+
+    let devolucion = 0;
+    let saldo = 0;
+    if (quintaRetenida > imp5ta) {
+      devolucion = quintaRetenida - imp5ta;
+    } else {
+      saldo = imp5ta - quintaRetenida;
+    }
+
+    let tasaEf = 0;
+    if (baseRenta5ta > 0 && imp5ta > 0) {
+      tasaEf = (imp5ta / baseRenta5ta) * 100;
+    }
+
+    // --- Aporte salud ref (anual) ---
+    const aporteSalud = ingresosMensualesAnio * 0.09;
+    aporteSaludEl.textContent = formatoMoneda.format(aporteSalud);
+
+    // --- DESCUENTO PENSIÓN SOLO DEL ÚLTIMO MES ---
+    const anioCese = fechaFin.getFullYear();
+    const mesCese = fechaFin.getMonth(); // 0-11
+    const inicioMesCese = new Date(anioCese, mesCese, 1);
+    let inicioAportableMes = fechaInicio > inicioMesCese ? fechaInicio : inicioMesCese;
+    const diasTrabMes = diffDias(inicioAportableMes, fechaFin);
+    const proporcionMes = Math.min(30, Math.max(0, diasTrabMes)) / 30;
+
+    const baseAFP_Mes = remuneracionComputable * proporcionMes;
+
+    const afpOblig = baseAFP_Mes * desgAFP.oblig;
+    const afpCom = baseAFP_Mes * desgAFP.comision;
+    const afpSeg = baseAFP_Mes * desgAFP.seguro;
+    const afpTotalMes = afpOblig + afpCom + afpSeg;
+
+    afpObligEl.textContent = formatoMoneda.format(afpOblig);
+    afpComisionEl.textContent = formatoMoneda.format(afpCom);
+    afpSeguroEl.textContent = formatoMoneda.format(afpSeg);
+    afpTotalDescEl.textContent = formatoMoneda.format(afpTotalMes);
+
+    // mostrar como descuento (negativo) en beneficios
+    afpDescBenefEl.textContent = formatoMoneda.format(-afpTotalMes);
+
+    // --- TOTAL NETO (restando pensión del último mes) ---
+    const totalNeto = Math.max(0, totalBruto - afpTotalMes);
+    totalBeneficiosEl.textContent = formatoMoneda.format(totalNeto);
+    totalBeneficiosFootEl.textContent = formatoMoneda.format(totalNeto);
+
+    // --- Actualizar renta 5ta en UI ---
+    baseQuintaEl.textContent = formatoMoneda.format(baseRenta5ta);
+    rentaNetaEl.textContent = formatoMoneda.format(rentaNeta);
+    quintaCalculadaEl.textContent = formatoMoneda.format(imp5ta);
+    quintaTasaEl.textContent = tasaEf.toFixed(2) + "%";
+    quintaRetenidaDetEl.textContent = formatoMoneda.format(quintaRetenida);
+    quintaDevolucionEl.textContent = formatoMoneda.format(devolucion);
+    quintaSaldoEl.textContent = formatoMoneda.format(saldo);
+
+    if (imp5ta === 0 && quintaRetenida === 0) {
+      quintaResumenEl.textContent = "S/ –";
+      quintaDetalleEl.textContent = "Completa remuneración, fechas y retenciones para estimar.";
+    } else if (devolucion > 0) {
+      quintaResumenEl.textContent = "Devolución: " + formatoMoneda.format(devolucion);
+      quintaDetalleEl.textContent =
+        "Impuesto calculado (" + formatoMoneda.format(imp5ta) +
+        ") menor a lo retenido (" + formatoMoneda.format(quintaRetenida) + ").";
+    } else if (saldo > 0) {
+      quintaResumenEl.textContent = "Saldo a pagar: " + formatoMoneda.format(saldo);
+      quintaDetalleEl.textContent =
+        "Impuesto calculado (" + formatoMoneda.format(imp5ta) +
+        ") mayor a lo retenido (" + formatoMoneda.format(quintaRetenida) + ").";
+    } else {
+      quintaResumenEl.textContent = "S/ 0.00";
+      quintaDetalleEl.textContent = "No habría devolución ni saldo significativo.";
+    }
+  }
+
+  function init() {
+    const inputs = document.querySelectorAll("input, select");
+    inputs.forEach(el => {
+      el.addEventListener("input", calcular);
+      el.addEventListener("change", calcular);
+    });
+    actualizarToggleAsignacion();
+    actualizarChipPension();
+    calcular();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
